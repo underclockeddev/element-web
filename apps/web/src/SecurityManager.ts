@@ -131,7 +131,7 @@ async function getSecretStorageKey(
     return [keyId, key];
 }
 
-function cacheSecretStorageKey(
+export function cacheSecretStorageKey(
     keyId: string,
     keyInfo: SecretStorage.SecretStorageKeyDescription,
     key: Uint8Array<ArrayBuffer>,
