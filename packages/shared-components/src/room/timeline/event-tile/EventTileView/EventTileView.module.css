@@ -1943,6 +1943,14 @@
     .slotBody {
         position: relative;
     }
+
+    /* Keyboard focus on a message, drawn as an outline so it looks different from the selected mark. Inset, so the
+       timeline's scroll area doesn't clip it. */
+    &:focus-visible {
+        outline: var(--cpd-border-width-2) solid var(--cpd-color-border-focused);
+        outline-offset: calc(-1 * var(--cpd-border-width-2));
+        border-radius: 8px;
+    }
 }
 
 .root.stateSelectable {

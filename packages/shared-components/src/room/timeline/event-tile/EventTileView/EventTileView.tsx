@@ -5,15 +5,25 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX } from "react";
+import React, { type JSX, useCallback } from "react";
 import classNames from "classnames";
 import { CheckboxInput } from "@vector-im/compound-web";
 
 import { useEventPresentation } from "../../EventPresentation";
+import { useRovingTabIndex } from "../../../../core/roving";
 import type { EventTileViewClassNames, EventTileViewProps, EventTileViewSlots } from "./EventTileView.types";
 import styles from "./EventTileView.module.css";
 
 type EventTileSlotName = keyof EventTileViewSlots;
+
+/** Give a DOM node to a ref, whether it is a callback or an object. */
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null): void {
+    if (typeof ref === "function") {
+        ref(node);
+    } else if (ref) {
+        ref.current = node;
+    }
+}
 
 /**
  * Renders the common EventTile root and event-line structure.
@@ -41,6 +51,23 @@ export function EventTileView({
     const Root = root.as ?? "li";
     const { layout, density } = useEventPresentation();
     const selection = root.selection;
+    // While selecting, the timeline's messages are one stop in the Tab order and arrow keys move between them. Tiles
+    // join the timeline's roving group only while selecting, so outside selection mode nothing changes.
+    const [onRovingFocus, isRovingActive, rovingRef] = useRovingTabIndex<HTMLElement>();
+    const isSelecting = !!selection;
+    const appRootRef = refs?.root;
+    const rootRef = useCallback(
+        (node: HTMLElement | null): void => {
+            if (isSelecting) rovingRef(node);
+            assignRef(appRootRef, node);
+        },
+        [isSelecting, rovingRef, appRootRef],
+    );
+    const onRootFocus = (ev: React.FocusEvent<HTMLElement>): void => {
+        if (isSelecting) onRovingFocus();
+        onFocus?.(ev);
+    };
+    const senderId = `${root.id}_sender`;
 
     /**
      * Common attributes for every direct child of the root. Not applied to notification, file and thread-list shape.
@@ -99,6 +126,8 @@ export function EventTileView({
         return (
             <div
                 key={slotName}
+                // While selecting, the sender names the tile together with the line (see the root's aria-labelledby).
+                id={selection && slotName === "sender" ? senderId : undefined}
                 data-testid={`event-tile-slot-${slotName}`}
                 className={classNames(style, classNameOverrides?.[className])}
                 {...getCommonAttributes()}
@@ -129,7 +158,7 @@ export function EventTileView({
         rootTabIndex?: number,
     ): JSX.Element => (
         <Root
-            ref={refs?.root}
+            ref={rootRef}
             className={classNames(styles.root, classNameOverrides?.root, {
                 [styles.stateOwnEvent]: root.state.isOwnEvent,
                 [styles.hasReceiptSlot]: hasReceiptSlot,
@@ -167,13 +196,21 @@ export function EventTileView({
             })}
             aria-live={root.ariaLive}
             aria-atomic={true}
+            {...(selection && {
+                // An option in the timeline's list of messages. The content is inert while selecting, so the
+                // option is named by the sender and the line rather than by its content.
+                "role": "option",
+                "aria-selected": selection.selected,
+                "aria-disabled": selection.selectable ? undefined : true,
+                "aria-labelledby": isRenderableSlot(slots.sender) ? `${senderId} ${root.id}` : root.id,
+            })}
             data-scroll-tokens={root.scrollToken}
             data-event-id={root.eventId}
             data-testid="event-tile"
-            tabIndex={rootTabIndex}
+            tabIndex={selection ? (isRovingActive ? 0 : -1) : rootTabIndex}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            onFocus={onFocus}
+            onFocus={onRootFocus}
             onBlur={onBlur}
             onClick={selection ? selectionClickHandler : rootClickHandler}
         >
