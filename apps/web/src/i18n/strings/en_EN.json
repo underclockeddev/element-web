@@ -17,6 +17,7 @@
     "a11y_jump_first_unread_room": "Jump to first unread room.",
     "action": {
         "accept": "Accept",
+        "activate": "Activate",
         "add": "Add",
         "add_existing_room": "Add existing room",
         "apply": "Apply",
@@ -992,6 +993,8 @@
             "title": "New Recovery Method",
             "warning": "If you didn't set the new recovery method, an attacker may be trying to access your account. Change your account password and set a new recovery method immediately in Settings."
         },
+        "offline_device_needs_activating": "Activate your offline device",
+        "offline_device_needs_activating_description": "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
         "pinned_identity_changed": "%(displayName)s's (<b>%(userId)s</b>) digital identity was reset. <a>Learn more</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>'s digital identity was reset. <a>Learn more</a>",
         "recovery_key_description": "Your chats are automatically backed up with end-to-end encryption. To restore this backup and retain your digital identity when you lose access to all your devices, you will need your recovery key.",
